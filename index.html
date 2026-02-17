@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vivienne Says - Final Version</title>
+    <title>Vivienne Says - Grammar Corrected</title>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        /* --- DESIGN VARIABLES (Spacious & Warm) --- */
+        /* --- DESIGN VARIABLES --- */
         :root {
             --primary-300: #F9C97A; --primary-500: #F4A329; --primary-700: #B45309;
             --secondary-500: #2BB6B4; --secondary-700: #0F766E;
@@ -26,7 +26,7 @@
             min-height: 100vh; padding: 40px 20px;
         }
 
-        /* --- HEADER & SCORE --- */
+        /* --- HEADER --- */
         header {
             width: 100%; max-width: 900px;
             display: flex; justify-content: space-between; align-items: center;
@@ -56,10 +56,9 @@
             font-weight: 700; font-size: 18px; color: var(--text-2);
             transition: all 0.2s;
         }
-
         .tab-btn.active { background: var(--primary-500); color: white; transform: scale(1.05); }
 
-        /* --- COMMANDER CARD (FLIP) --- */
+        /* --- CARDS --- */
         .card-container {
             perspective: 2000px;
             width: 100%; max-width: 800px;
@@ -72,7 +71,6 @@
             transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
             transform-style: preserve-3d;
         }
-
         .card-container.is-flipped .card-inner { transform: rotateY(180deg); }
 
         .card-face {
@@ -82,51 +80,46 @@
             padding: 40px; border-radius: var(--radius-card);
             border: 3px solid var(--border);
             box-shadow: 0 20px 40px rgba(0,0,0,0.08);
-            background: var(--surface);
-            text-align: center;
+            background: var(--surface); text-align: center;
         }
-
         .card-back { 
             transform: rotateY(180deg); 
             background: linear-gradient(135deg, var(--surface) 0%, #FFF0E6 100%);
             border-color: var(--primary-300);
         }
 
-        /* --- DETECTIVE PREVIEW CARD (NO FLIP) --- */
+        /* --- DETECTIVE PREVIEW CARD --- */
         .preview-card {
             width: 100%; max-width: 800px;
             padding: 40px; border-radius: var(--radius-card);
             border: 3px solid var(--secondary-500);
-            background: var(--surface);
-            text-align: center;
+            background: var(--surface); text-align: center;
             margin-bottom: 30px;
             box-shadow: 0 10px 25px rgba(43, 182, 180, 0.15);
-            min-height: 200px;
+            min-height: 250px;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: all 0.3s;
         }
 
-        .preview-label {
-            font-size: 16px; font-weight: 700; color: var(--secondary-700);
-            text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
+        /* --- TYPOGRAPHY --- */
+        .vivienne-prefix { color: var(--primary-500); font-weight: 800; font-size: 28px; margin-bottom: 20px; }
+        
+        /* New grammar prefix for Detective mode */
+        .grammar-prefix { 
+            color: var(--text-2); font-weight: 600; font-size: 32px; 
+            margin-bottom: 10px; display: block; opacity: 0.6;
         }
 
-        /* --- TEXT STYLES --- */
-        .vivienne-prefix {
-            color: var(--primary-500); font-weight: 800; font-size: 28px;
-            margin-bottom: 20px; letter-spacing: -0.02em;
-        }
-
-        .big-text { font-size: 56px; font-weight: 800; line-height: 1.1; color: var(--text); }
+        .big-text { font-size: 56px; font-weight: 800; line-height: 1.15; color: var(--text); }
         .highlight { color: var(--accent-500); }
         .translation-text { font-size: 42px; font-weight: 700; color: var(--primary-700); }
         .hint { margin-top: 20px; font-weight: 600; color: #9CA3AF; font-size: 14px; }
 
-        /* --- LISTS --- */
+        /* --- INPUTS --- */
         .detective-grid {
             width: 100%; max-width: 900px;
             display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
         }
-
         select {
             width: 100%; padding: 15px; font-size: 18px;
             border-radius: 16px; border: 2px solid var(--border);
@@ -134,9 +127,7 @@
             cursor: pointer; outline: none; height: 300px;
             font-family: var(--font-main);
         }
-        
         select:focus { border-color: var(--secondary-500); }
-        
         option { padding: 10px; border-radius: 4px; margin-bottom: 2px; }
         option:checked { background-color: var(--secondary-500); color: white; }
 
@@ -146,11 +137,9 @@
             padding: 20px 40px; border-radius: var(--radius-pill);
             font-size: 22px; font-weight: 700; cursor: pointer;
             display: inline-flex; align-items: center; gap: 12px;
-            transition: transform 0.1s;
-            box-shadow: 0 4px 0 var(--secondary-700);
+            transition: transform 0.1s; box-shadow: 0 4px 0 var(--secondary-700);
         }
         .main-btn:active { transform: translateY(4px); box-shadow: none; }
-
         .hidden { display: none !important; }
 
     </style>
@@ -170,7 +159,6 @@
     </div>
 
     <div id="viewCommander" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
-        
         <div class="card-container" id="mainCard" onclick="flipCard()">
             <div class="card-inner">
                 <div class="card-face">
@@ -187,7 +175,6 @@
                 </div>
             </div>
         </div>
-
         <button class="main-btn" onclick="generateCommand(event)">
             <i data-lucide="shuffle"></i> New Command
         </button>
@@ -196,7 +183,8 @@
     <div id="viewDetective" class="hidden" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
         
         <div class="preview-card" id="solutionCard">
-            <div class="preview-label">I see you...</div>
+            <span class="grammar-prefix">you are...</span>
+            
             <div class="big-text" style="font-size: 40px;">
                 <span id="solAction" style="color: var(--text-2);">[select action]</span><br>
                 <span id="solAdverb" class="highlight">[select adverb]</span>
@@ -217,170 +205,118 @@
 
     <script>
         // --- DATA ---
-        const data = {
-            actions: [
-                { en: "open your bag", hu: "nyisd ki a táskád" },
-                { en: "write your name", hu: "írd le a neved" }, // shortened for impact
-                { en: "look at the clock", hu: "nézz az órára" },
-                { en: "stand up / sit down", hu: "állj fel / ülj le" },
-                { en: "walk to the door", hu: "sétálj az ajtóhoz" },
-                { en: "close your book", hu: "csukd be a könyved" },
-                { en: "search for a pen", hu: "keress egy tollat" },
-                { en: "turn the page", hu: "lapozz egyet" },
-                { en: "check your watch", hu: "nézd meg az órádat" },
-                { en: "stretch your arms", hu: "nyújtóztasd a karod" },
-                { en: "sharpen a pencil", hu: "hegyezz ceruzát" },
-                { en: "point to window", hu: "mutass az ablakra" },
-                { en: "nod your head", hu: "bólogass" },
-                { en: "pack your things", hu: "pakolj el" },
-                { en: "walk in a circle", hu: "járj körbe" },
-                { en: "listen at door", hu: "hallgatózz az ajtónál" },
-                { en: "pick up eraser", hu: "vedd fel a radírt" },
-                { en: "knock on desk", hu: "kopogj az asztalon" },
-                { en: "type on keyboard", hu: "gépelj" },
-                { en: "wave to friend", hu: "integess" }
-            ],
-            adverbs: [
-                { en: "masterfully", hu: "mesterien" },
-                { en: "anxiously", hu: "szorongva" },
-                { en: "dreamily", hu: "álmodozva" },
-                { en: "carefully", hu: "óvatosan" },
-                { en: "suddenly", hu: "hirtelen" },
-                { en: "tiredly", hu: "fáradtan" },
-                { en: "calmly", hu: "nyugodtan" },
-                { en: "quietly", hu: "halkan" },
-                { en: "suspiciously", hu: "gyanakvóan" },
-                { en: "sadly", hu: "szomorúan" },
-                { en: "mysteriously", hu: "titokzatosan" },
-                { en: "frantically", hu: "kétségbeesetten" },
-                { en: "slowly", hu: "lassan" },
-                { en: "quickly", hu: "gyorsan" },
-                { en: "curiously", hu: "kíváncsian" },
-                { en: "happily", hu: "boldogan" },
-                { en: "proudly", hu: "büszkén" },
-                { en: "nervously", hu: "idegesen" },
-                { en: "aggressively", hu: "agresszívan" },
-                { en: "politely", hu: "udvariasan" },
-                { en: "angrily", hu: "mérgesen" },
-                { en: "lazily", hu: "lustán" },
-                { en: "loudly", hu: "hangosan" },
-                { en: "badly", hu: "rosszul" },
-                { en: "bravely", hu: "bátran" },
-                { en: "easily", hu: "könnyedén" }
-            ]
-        };
+        // 'base': for the dropdown list (imperative)
+        // 'ing': for the sentence construction (continuous)
+        // 'hu': for the Commander translation
+        const actions = [
+            { base: "open your bag", ing: "opening your bag", hu: "nyisd ki a táskád" },
+            { base: "write your name", ing: "writing your name", hu: "írd le a neved" },
+            { base: "look at the clock", ing: "looking at the clock", hu: "nézz az órára" },
+            { base: "stand up / sit down", ing: "standing up", hu: "állj fel" },
+            { base: "walk to the door", ing: "walking to the door", hu: "sétálj az ajtóhoz" },
+            { base: "close your book", ing: "closing your book", hu: "csukd be a könyved" },
+            { base: "search for a pen", ing: "searching for a pen", hu: "keress egy tollat" },
+            { base: "turn the page", ing: "turning the page", hu: "lapozz egyet" },
+            { base: "check your watch", ing: "checking your watch", hu: "nézd meg az órádat" },
+            { base: "stretch your arms", ing: "stretching your arms", hu: "nyújtóztasd a karod" },
+            { base: "sharpen a pencil", ing: "sharpening a pencil", hu: "hegyezz ceruzát" },
+            { base: "point to window", ing: "pointing to the window", hu: "mutass az ablakra" },
+            { base: "nod your head", ing: "nodding your head", hu: "bólogass" },
+            { base: "pack your things", ing: "packing your things", hu: "pakolj el" },
+            { base: "walk in a circle", ing: "walking in a circle", hu: "járj körbe" },
+            { base: "listen at door", ing: "listening at the door", hu: "hallgatózz az ajtónál" },
+            { base: "pick up eraser", ing: "picking up the eraser", hu: "vedd fel a radírt" },
+            { base: "knock on desk", ing: "knocking on the desk", hu: "kopogj az asztalon" },
+            { base: "type on keyboard", ing: "typing on the keyboard", hu: "gépelj" },
+            { base: "wave to friend", ing: "waving to a friend", hu: "integess" }
+        ];
+
+        const adverbs = [
+            { base: "masterfully", hu: "mesterien" }, { base: "anxiously", hu: "szorongva" },
+            { base: "dreamily", hu: "álmodozva" }, { base: "carefully", hu: "óvatosan" },
+            { base: "suddenly", hu: "hirtelen" }, { base: "tiredly", hu: "fáradtan" },
+            { base: "calmly", hu: "nyugodtan" }, { base: "quietly", hu: "halkan" },
+            { base: "suspiciously", hu: "gyanakvóan" }, { base: "sadly", hu: "szomorúan" },
+            { base: "mysteriously", hu: "titokzatosan" }, { base: "frantically", hu: "kétségbeesetten" },
+            { base: "slowly", hu: "lassan" }, { base: "quickly", hu: "gyorsan" },
+            { base: "curiously", hu: "kíváncsian" }, { base: "happily", hu: "boldogan" },
+            { base: "proudly", hu: "büszkén" }, { base: "nervously", hu: "idegesen" },
+            { base: "aggressively", hu: "agresszívan" }, { base: "politely", hu: "udvariasan" },
+            { base: "angrily", hu: "mérgesen" }, { base: "lazily", hu: "lustán" },
+            { base: "loudly", hu: "hangosan" }, { base: "badly", hu: "rosszul" },
+            { base: "bravely", hu: "bátran" }, { base: "easily", hu: "könnyedén" }
+        ];
 
         let score = 0;
 
-        // --- INIT ---
         function init() {
             lucide.createIcons();
-            
-            // Populate Detective Lists
             const listAct = document.getElementById('listActions');
             const listAdv = document.getElementById('listAdverbs');
 
-            // Sort alphabetically for easier searching
-            const sortedActs = [...data.actions].sort((a,b) => a.en.localeCompare(b.en));
-            const sortedAdvs = [...data.adverbs].sort((a,b) => a.en.localeCompare(b.en));
-
-            sortedActs.forEach(item => {
+            // Sort alphabet
+            actions.sort((a,b) => a.base.localeCompare(b.base)).forEach(item => {
                 let opt = document.createElement('option');
-                opt.value = item.en;
-                opt.innerText = item.en;
+                opt.value = item.ing; // The value is the -ing form
+                opt.text = item.base; // The label is the base form
                 listAct.appendChild(opt);
             });
 
-            sortedAdvs.forEach(item => {
+            adverbs.sort((a,b) => a.base.localeCompare(b.base)).forEach(item => {
                 let opt = document.createElement('option');
-                opt.value = item.en;
-                opt.innerText = item.en;
+                opt.value = item.base;
+                opt.text = item.base;
                 listAdv.appendChild(opt);
             });
-
             generateCommand();
         }
 
-        // --- NAVIGATION ---
         function setMode(mode) {
-            const cmdView = document.getElementById('viewCommander');
-            const detView = document.getElementById('viewDetective');
-            const btnCmd = document.getElementById('btnCmd');
-            const btnDet = document.getElementById('btnDet');
-
-            if (mode === 'commander') {
-                cmdView.classList.remove('hidden');
-                detView.classList.add('hidden');
-                btnCmd.classList.add('active');
-                btnDet.classList.remove('active');
-            } else {
-                cmdView.classList.add('hidden');
-                detView.classList.remove('hidden');
-                btnCmd.classList.remove('active');
-                btnDet.classList.add('active');
-            }
+            document.getElementById('viewCommander').classList.toggle('hidden', mode !== 'commander');
+            document.getElementById('viewDetective').classList.toggle('hidden', mode === 'commander');
+            document.getElementById('btnCmd').classList.toggle('active', mode === 'commander');
+            document.getElementById('btnDet').classList.toggle('active', mode !== 'commander');
         }
 
-        // --- COMMANDER LOGIC ---
-        function flipCard() {
-            document.getElementById('mainCard').classList.toggle('is-flipped');
-        }
+        function flipCard() { document.getElementById('mainCard').classList.toggle('is-flipped'); }
 
         function generateCommand(e) {
             if(e) e.stopPropagation();
-            
-            // Reset Flip
             document.getElementById('mainCard').classList.remove('is-flipped');
-
             setTimeout(() => {
-                const act = data.actions[Math.floor(Math.random() * data.actions.length)];
-                const adv = data.adverbs[Math.floor(Math.random() * data.adverbs.length)];
-                
-                // 30% chance to hide "Vivienne says"
+                const act = actions[Math.floor(Math.random() * actions.length)];
+                const adv = adverbs[Math.floor(Math.random() * adverbs.length)];
                 const isVivienne = Math.random() > 0.3; 
                 
                 document.getElementById('vPrefix').style.opacity = isVivienne ? "1" : "0";
-                document.getElementById('cmdAction').innerText = act.en;
-                document.getElementById('cmdAdverb').innerText = adv.en;
+                document.getElementById('cmdAction').innerText = act.base; // Show base form in command
+                document.getElementById('cmdAdverb').innerText = adv.base;
                 document.getElementById('cmdTrans').innerText = `${act.hu} ${adv.hu}`;
             }, 200);
         }
 
-        // --- DETECTIVE LOGIC ---
         function updateSolution() {
             const actVal = document.getElementById('listActions').value;
             const advVal = document.getElementById('listAdverbs').value;
-
+            
+            // Text displays the -ing form selected
             document.getElementById('solAction').innerText = actVal || "...";
             document.getElementById('solAdverb').innerText = advVal || "...";
-            
-            // Visual flair: Color the text when selected
             if(actVal) document.getElementById('solAction').style.color = "var(--text)";
         }
 
         function confirmDetective() {
             const actVal = document.getElementById('listActions').value;
             const advVal = document.getElementById('listAdverbs').value;
-
             if(!actVal || !advVal) return;
 
-            // Flash the card Green (Success)
             const card = document.getElementById('solutionCard');
             card.style.borderColor = "var(--success)";
             card.style.backgroundColor = "#F0FFF4";
-            
-            // Add Point
             updateScore(1);
-
-            // Reset after delay
             setTimeout(() => {
                 card.style.borderColor = "var(--secondary-500)";
                 card.style.backgroundColor = "var(--surface)";
-                
-                // Optional: Clear selection? 
-                // document.getElementById('listActions').value = "";
-                // document.getElementById('listAdverbs').value = "";
-                // updateSolution();
             }, 1500);
         }
 
