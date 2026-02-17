@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vivienne Says - Final Version</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* --- DESIGN VARIABLES (Spacious & Warm) --- */
+        :root {
+            --primary-300: #F9C97A; --primary-500: #F4A329; --primary-700: #B45309;
+            --secondary-500: #2BB6B4; --secondary-700: #0F766E;
+            --accent-500: #E8467B; --bg: #FFF7F2; --surface: #FFFFFF;
+            --border: #E6E9EF; --text: #1F2937; --text-2: #4B5563;
+            --radius-card: 24px; --radius-pill: 9999px;
+            --font-main: 'Inter', system-ui, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh; padding: 40px 20px;
+        }
+
+        /* --- HEADER & SCORE --- */
+        header {
+            width: 100%; max-width: 900px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 30px;
+        }
+
+        h1 { font-size: 32px; color: var(--primary-700); margin: 0; }
+
+        .score-pill {
+            background: var(--primary-300); color: var(--primary-700);
+            padding: 12px 28px; border-radius: var(--radius-pill);
+            font-weight: 700; font-size: 24px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            cursor: pointer; user-select: none;
+        }
+
+        /* --- TABS --- */
+        .tabs {
+            display: flex; gap: 12px; background: var(--surface);
+            padding: 8px; border-radius: var(--radius-pill);
+            border: 2px solid var(--border); margin-bottom: 40px;
+        }
+
+        .tab-btn {
+            border: none; background: transparent; padding: 14px 32px;
+            border-radius: var(--radius-pill); cursor: pointer;
+            font-weight: 700; font-size: 18px; color: var(--text-2);
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active { background: var(--primary-500); color: white; transform: scale(1.05); }
+
+        /* --- COMMANDER CARD (FLIP) --- */
+        .card-container {
+            perspective: 2000px;
+            width: 100%; max-width: 800px;
+            height: 400px; cursor: pointer;
+            margin-bottom: 40px;
+        }
+
+        .card-inner {
+            position: relative; width: 100%; height: 100%;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+
+        .card-container.is-flipped .card-inner { transform: rotateY(180deg); }
+
+        .card-face {
+            position: absolute; width: 100%; height: 100%;
+            backface-visibility: hidden;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 40px; border-radius: var(--radius-card);
+            border: 3px solid var(--border);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            background: var(--surface);
+            text-align: center;
+        }
+
+        .card-back { 
+            transform: rotateY(180deg); 
+            background: linear-gradient(135deg, var(--surface) 0%, #FFF0E6 100%);
+            border-color: var(--primary-300);
+        }
+
+        /* --- DETECTIVE PREVIEW CARD (NO FLIP) --- */
+        .preview-card {
+            width: 100%; max-width: 800px;
+            padding: 40px; border-radius: var(--radius-card);
+            border: 3px solid var(--secondary-500);
+            background: var(--surface);
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(43, 182, 180, 0.15);
+            min-height: 200px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        .preview-label {
+            font-size: 16px; font-weight: 700; color: var(--secondary-700);
+            text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
+        }
+
+        /* --- TEXT STYLES --- */
+        .vivienne-prefix {
+            color: var(--primary-500); font-weight: 800; font-size: 28px;
+            margin-bottom: 20px; letter-spacing: -0.02em;
+        }
+
+        .big-text { font-size: 56px; font-weight: 800; line-height: 1.1; color: var(--text); }
+        .highlight { color: var(--accent-500); }
+        .translation-text { font-size: 42px; font-weight: 700; color: var(--primary-700); }
+        .hint { margin-top: 20px; font-weight: 600; color: #9CA3AF; font-size: 14px; }
+
+        /* --- LISTS --- */
+        .detective-grid {
+            width: 100%; max-width: 900px;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+        }
+
+        select {
+            width: 100%; padding: 15px; font-size: 18px;
+            border-radius: 16px; border: 2px solid var(--border);
+            background: var(--surface); color: var(--text);
+            cursor: pointer; outline: none; height: 300px;
+            font-family: var(--font-main);
+        }
+        
+        select:focus { border-color: var(--secondary-500); }
+        
+        option { padding: 10px; border-radius: 4px; margin-bottom: 2px; }
+        option:checked { background-color: var(--secondary-500); color: white; }
+
+        /* --- BUTTONS --- */
+        .main-btn {
+            background: var(--secondary-500); color: white; border: none;
+            padding: 20px 40px; border-radius: var(--radius-pill);
+            font-size: 22px; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 12px;
+            transition: transform 0.1s;
+            box-shadow: 0 4px 0 var(--secondary-700);
+        }
+        .main-btn:active { transform: translateY(4px); box-shadow: none; }
+
+        .hidden { display: none !important; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>vivienne says...</h1>
+        <div class="score-pill" onclick="updateScore(1)" title="Click to add point">
+            score: <span id="scoreVal">0</span>
+        </div>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" id="btnCmd" onclick="setMode('commander')">Do this!</button>
+        <button class="tab-btn" id="btnDet" onclick="setMode('detective')">You are doing...</button>
+    </div>
+
+    <div id="viewCommander" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+        
+        <div class="card-container" id="mainCard" onclick="flipCard()">
+            <div class="card-inner">
+                <div class="card-face">
+                    <span class="vivienne-prefix" id="vPrefix">vivienne says...</span>
+                    <div class="big-text">
+                        <div id="cmdAction">...</div>
+                        <div id="cmdAdverb" class="highlight">...</div>
+                    </div>
+                    <div class="hint">tap to check translation</div>
+                </div>
+                <div class="card-face card-back">
+                    <div class="translation-text" id="cmdTrans">...</div>
+                    <div class="hint">tap to go back</div>
+                </div>
+            </div>
+        </div>
+
+        <button class="main-btn" onclick="generateCommand(event)">
+            <i data-lucide="shuffle"></i> New Command
+        </button>
+    </div>
+
+    <div id="viewDetective" class="hidden" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+        
+        <div class="preview-card" id="solutionCard">
+            <div class="preview-label">I see you...</div>
+            <div class="big-text" style="font-size: 40px;">
+                <span id="solAction" style="color: var(--text-2);">[select action]</span><br>
+                <span id="solAdverb" class="highlight">[select adverb]</span>
+            </div>
+        </div>
+
+        <div class="detective-grid">
+            <select id="listActions" size="10" onchange="updateSolution()"></select>
+            <select id="listAdverbs" size="10" onchange="updateSolution()"></select>
+        </div>
+
+        <div style="margin-top: 30px;">
+            <button class="main-btn" style="background-color: var(--accent-500); box-shadow: 0 4px 0 #A61E4D;" onclick="confirmDetective()">
+                <i data-lucide="check-circle"></i> Confirm Match
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const data = {
+            actions: [
+                { en: "open your bag", hu: "nyisd ki a táskád" },
+                { en: "write your name", hu: "írd le a neved" }, // shortened for impact
+                { en: "look at the clock", hu: "nézz az órára" },
+                { en: "stand up / sit down", hu: "állj fel / ülj le" },
+                { en: "walk to the door", hu: "sétálj az ajtóhoz" },
+                { en: "close your book", hu: "csukd be a könyved" },
+                { en: "search for a pen", hu: "keress egy tollat" },
+                { en: "turn the page", hu: "lapozz egyet" },
+                { en: "check your watch", hu: "nézd meg az órádat" },
+                { en: "stretch your arms", hu: "nyújtóztasd a karod" },
+                { en: "sharpen a pencil", hu: "hegyezz ceruzát" },
+                { en: "point to window", hu: "mutass az ablakra" },
+                { en: "nod your head", hu: "bólogass" },
+                { en: "pack your things", hu: "pakolj el" },
+                { en: "walk in a circle", hu: "járj körbe" },
+                { en: "listen at door", hu: "hallgatózz az ajtónál" },
+                { en: "pick up eraser", hu: "vedd fel a radírt" },
+                { en: "knock on desk", hu: "kopogj az asztalon" },
+                { en: "type on keyboard", hu: "gépelj" },
+                { en: "wave to friend", hu: "integess" }
+            ],
+            adverbs: [
+                { en: "masterfully", hu: "mesterien" },
+                { en: "anxiously", hu: "szorongva" },
+                { en: "dreamily", hu: "álmodozva" },
+                { en: "carefully", hu: "óvatosan" },
+                { en: "suddenly", hu: "hirtelen" },
+                { en: "tiredly", hu: "fáradtan" },
+                { en: "calmly", hu: "nyugodtan" },
+                { en: "quietly", hu: "halkan" },
+                { en: "suspiciously", hu: "gyanakvóan" },
+                { en: "sadly", hu: "szomorúan" },
+                { en: "mysteriously", hu: "titokzatosan" },
+                { en: "frantically", hu: "kétségbeesetten" },
+                { en: "slowly", hu: "lassan" },
+                { en: "quickly", hu: "gyorsan" },
+                { en: "curiously", hu: "kíváncsian" },
+                { en: "happily", hu: "boldogan" },
+                { en: "proudly", hu: "büszkén" },
+                { en: "nervously", hu: "idegesen" },
+                { en: "aggressively", hu: "agresszívan" },
+                { en: "politely", hu: "udvariasan" },
+                { en: "angrily", hu: "mérgesen" },
+                { en: "lazily", hu: "lustán" },
+                { en: "loudly", hu: "hangosan" },
+                { en: "badly", hu: "rosszul" },
+                { en: "bravely", hu: "bátran" },
+                { en: "easily", hu: "könnyedén" }
+            ]
+        };
+
+        let score = 0;
+
+        // --- INIT ---
+        function init() {
+            lucide.createIcons();
+            
+            // Populate Detective Lists
+            const listAct = document.getElementById('listActions');
+            const listAdv = document.getElementById('listAdverbs');
+
+            // Sort alphabetically for easier searching
+            const sortedActs = [...data.actions].sort((a,b) => a.en.localeCompare(b.en));
+            const sortedAdvs = [...data.adverbs].sort((a,b) => a.en.localeCompare(b.en));
+
+            sortedActs.forEach(item => {
+                let opt = document.createElement('option');
+                opt.value = item.en;
+                opt.innerText = item.en;
+                listAct.appendChild(opt);
+            });
+
+            sortedAdvs.forEach(item => {
+                let opt = document.createElement('option');
+                opt.value = item.en;
+                opt.innerText = item.en;
+                listAdv.appendChild(opt);
+            });
+
+            generateCommand();
+        }
+
+        // --- NAVIGATION ---
+        function setMode(mode) {
+            const cmdView = document.getElementById('viewCommander');
+            const detView = document.getElementById('viewDetective');
+            const btnCmd = document.getElementById('btnCmd');
+            const btnDet = document.getElementById('btnDet');
+
+            if (mode === 'commander') {
+                cmdView.classList.remove('hidden');
+                detView.classList.add('hidden');
+                btnCmd.classList.add('active');
+                btnDet.classList.remove('active');
+            } else {
+                cmdView.classList.add('hidden');
+                detView.classList.remove('hidden');
+                btnCmd.classList.remove('active');
+                btnDet.classList.add('active');
+            }
+        }
+
+        // --- COMMANDER LOGIC ---
+        function flipCard() {
+            document.getElementById('mainCard').classList.toggle('is-flipped');
+        }
+
+        function generateCommand(e) {
+            if(e) e.stopPropagation();
+            
+            // Reset Flip
+            document.getElementById('mainCard').classList.remove('is-flipped');
+
+            setTimeout(() => {
+                const act = data.actions[Math.floor(Math.random() * data.actions.length)];
+                const adv = data.adverbs[Math.floor(Math.random() * data.adverbs.length)];
+                
+                // 30% chance to hide "Vivienne says"
+                const isVivienne = Math.random() > 0.3; 
+                
+                document.getElementById('vPrefix').style.opacity = isVivienne ? "1" : "0";
+                document.getElementById('cmdAction').innerText = act.en;
+                document.getElementById('cmdAdverb').innerText = adv.en;
+                document.getElementById('cmdTrans').innerText = `${act.hu} ${adv.hu}`;
+            }, 200);
+        }
+
+        // --- DETECTIVE LOGIC ---
+        function updateSolution() {
+            const actVal = document.getElementById('listActions').value;
+            const advVal = document.getElementById('listAdverbs').value;
+
+            document.getElementById('solAction').innerText = actVal || "...";
+            document.getElementById('solAdverb').innerText = advVal || "...";
+            
+            // Visual flair: Color the text when selected
+            if(actVal) document.getElementById('solAction').style.color = "var(--text)";
+        }
+
+        function confirmDetective() {
+            const actVal = document.getElementById('listActions').value;
+            const advVal = document.getElementById('listAdverbs').value;
+
+            if(!actVal || !advVal) return;
+
+            // Flash the card Green (Success)
+            const card = document.getElementById('solutionCard');
+            card.style.borderColor = "var(--success)";
+            card.style.backgroundColor = "#F0FFF4";
+            
+            // Add Point
+            updateScore(1);
+
+            // Reset after delay
+            setTimeout(() => {
+                card.style.borderColor = "var(--secondary-500)";
+                card.style.backgroundColor = "var(--surface)";
+                
+                // Optional: Clear selection? 
+                // document.getElementById('listActions').value = "";
+                // document.getElementById('listAdverbs').value = "";
+                // updateSolution();
+            }, 1500);
+        }
+
+        function updateScore(val) {
+            score += val;
+            document.getElementById('scoreVal').innerText = score;
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
